@@ -104,8 +104,16 @@ fun GroupsScreen(
 
         qrInviteCode?.let { code ->
             PixQrCodeDialog(
-                pixPayload = "IFLIST-INVITE-CODE:$code",
-                onDismiss = { qrInviteCode = null }
+                recipientName = "Convite de Grupo",
+                amount = 0.0,
+                pixCode = "IFLIST-INVITE-CODE:$code",
+                onDismiss = { qrInviteCode = null },
+                onCopyPixCode = { codeToCopy ->
+                    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    val clip = android.content.ClipData.newPlainText("Código Convite", codeToCopy)
+                    clipboard.setPrimaryClip(clip)
+                    Toast.makeText(context, "Código copiado!", Toast.LENGTH_SHORT).show()
+                }
             )
         }
     }

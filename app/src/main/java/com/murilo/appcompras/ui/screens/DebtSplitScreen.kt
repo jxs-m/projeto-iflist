@@ -9,7 +9,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -106,7 +105,7 @@ fun DebtSplitScreen(
                                 }
                                 Column {
                                     Text("Favorecido / PIX", fontSize = 11.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                                    Text(split.recipientUser.name, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                    Text(split.recipientName, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                 }
                             }
                         }
@@ -126,7 +125,7 @@ fun DebtSplitScreen(
                         ) {
                             Text("💡 ", fontSize = 16.sp)
                             Text(
-                                text = "Arredondamento RN08: Restos de dízimas ou centavos quebrados da divisão são alocados com segurança para o organizador da compra (${split.recipientUser.name}).",
+                                text = "Arredondamento RN08: Restos de dízimas ou centavos quebrados da divisão são alocados com segurança para o organizador da compra (${split.recipientName}).",
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -147,12 +146,12 @@ fun DebtSplitScreen(
                 items(split.memberShares) { share ->
                     MemberShareCard(
                         share = share,
-                        recipientName = split.recipientUser.name,
+                        recipientName = split.recipientName,
                         onCopyPix = {
                             val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                            val clip = android.content.ClipData.newPlainText("PIX Copia e Cola", share.pixPayload)
+                            val clip = android.content.ClipData.newPlainText("PIX Copia e Cola", share.pixCopiaECola)
                             clipboard.setPrimaryClip(clip)
-                            Toast.makeText(context, "PIX Copia e Cola de R$ %.2f copiado!".format(share.amountOwed), Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "PIX Copia e Cola de R$ %.2f copiado!".format(share.amount), Toast.LENGTH_SHORT).show()
                         },
                         onShowQrCode = { selectedPixShare = share }
                     )
@@ -164,8 +163,16 @@ fun DebtSplitScreen(
 
         selectedPixShare?.let { share ->
             PixQrCodeDialog(
-                pixPayload = share.pixPayload,
-                onDismiss = { selectedPixShare = null }
+                recipientName = split?.recipientName ?: "Favorecido",
+                amount = share.amount,
+                pixCode = share.pixCopiaECola,
+                onDismiss = { selectedPixShare = null },
+                onCopyPixCode = { code ->
+                    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    val clip = android.content.ClipData.newPlainText("PIX Copia e Cola", code)
+                    clipboard.setPrimaryClip(clip)
+                    Toast.makeText(context, "PIX Copia e Cola copiado!", Toast.LENGTH_SHORT).show()
+                }
             )
         }
     }
@@ -192,7 +199,7 @@ fun MemberShareCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = share.user.name,
+                    text = share.userName,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 )
@@ -202,7 +209,7 @@ fun MemberShareCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "R$ %.2f".format(share.amountOwed),
+                    text = "R$ %.2f".format(share.amount),
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 16.sp,
                     color = GreenPrimary
