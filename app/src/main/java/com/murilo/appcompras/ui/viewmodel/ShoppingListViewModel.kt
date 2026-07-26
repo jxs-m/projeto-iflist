@@ -45,6 +45,22 @@ class ShoppingListViewModel @Inject constructor(
     private val _uiAlertMessage = MutableStateFlow<String?>(null)
     val uiAlertMessage: StateFlow<String?> = _uiAlertMessage
 
+    val allLists: StateFlow<List<ShoppingList>> = shoppingListRepository.getAllLists()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val _isOfflineMode = MutableStateFlow(false)
+    val isOfflineMode: StateFlow<Boolean> = _isOfflineMode.asStateFlow()
+
+    fun toggleOfflineMode() {
+        _isOfflineMode.value = !_isOfflineMode.value
+    }
+
+    fun createNewList(groupId: String, title: String, mode: ListMode, eventDateTimestamp: Long?) {
+        viewModelScope.launch {
+            shoppingListRepository.createList(groupId, title, mode, eventDateTimestamp)
+        }
+    }
+
     fun selectList(listId: String) {
         _selectedListId.value = listId
         _debtSplitState.value = null

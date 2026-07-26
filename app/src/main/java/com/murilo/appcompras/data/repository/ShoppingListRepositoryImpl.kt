@@ -58,6 +58,10 @@ class ShoppingListRepositoryImpl @Inject constructor(
         }
     }
 
+    override fun getAllLists(): Flow<List<ShoppingList>> {
+        return shoppingListDao.getAllLists().map { list -> list.map { it.toDomain() } }
+    }
+
     override fun getListsByGroup(groupId: String): Flow<List<ShoppingList>> {
         return shoppingListDao.getListsByGroup(groupId).map { list -> list.map { it.toDomain() } }
     }

@@ -9,8 +9,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.murilo.appcompras.ui.screens.ChatScreen
 import com.murilo.appcompras.ui.screens.ListDetailScreen
+import com.murilo.appcompras.ui.screens.MainScreen
 import com.murilo.appcompras.ui.theme.IFListTheme
 import com.murilo.appcompras.ui.viewmodel.ChatViewModel
+import com.murilo.appcompras.ui.viewmodel.GroupViewModel
 import com.murilo.appcompras.ui.viewmodel.ShoppingListViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -22,13 +24,33 @@ class MainActivity : ComponentActivity() {
             IFListTheme {
                 val navController = rememberNavController()
 
-                NavHost(navController = navController, startDestination = "list_detail") {
-                    composable("list_detail") {
+                NavHost(navController = navController, startDestination = "main") {
+                    composable("main") {
                         val shoppingListViewModel: ShoppingListViewModel = hiltViewModel()
-                        ListDetailScreen(
-                            viewModel = shoppingListViewModel,
+                        val groupViewModel: GroupViewModel = hiltViewModel()
+                        MainScreen(
+                            shoppingListViewModel = shoppingListViewModel,
+                            groupViewModel = groupViewModel,
+                            onNavigateToListDetail = { listId ->
+                                shoppingListViewModel.selectList(listId)
+                                navController.navigate("list_detail/$listId")
+                            },
                             onNavigateToChat = { listId ->
                                 navController.navigate("chat/$listId")
+                            }
+                        )
+                    }
+
+                    composable("list_detail/{listId}") { backStackEntry ->
+                        val listId = backStackEntry.arguments?.getString("listId") ?: "list_1"
+                        val shoppingListViewModel: ShoppingListViewModel = hiltViewModel()
+                        LaunchedEffect(listId) {
+                            shoppingListViewModel.selectList(listId)
+                        }
+                        ListDetailScreen(
+                            viewModel = shoppingListViewModel,
+                            onNavigateToChat = { id ->
+                                navController.navigate("chat/$id")
                             }
                         )
                     }

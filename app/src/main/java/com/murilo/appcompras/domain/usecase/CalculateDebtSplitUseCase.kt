@@ -90,6 +90,7 @@ class CalculateDebtSplitUseCase {
 
     private fun generatePixPayload(key: String, recipientName: String, amount: Double): String {
         val formattedAmount = String.format(java.util.Locale.US, "%.2f", amount)
-        return "00020126360014BR.GOV.BCB.PIX0114$key520400005303986540${formattedAmount.length.toString().padStart(2, '0')}$formattedAmount5802BR5915$recipientName6009SAOPAULO62070503***6304"
+        val amountLen = formattedAmount.length.toString().padStart(2, '0')
+        return "00020126360014BR.GOV.BCB.PIX0114${key}520400005303986540${amountLen}${formattedAmount}5802BR5915${recipientName}6009SAOPAULO62070503***6304"
     }
 }

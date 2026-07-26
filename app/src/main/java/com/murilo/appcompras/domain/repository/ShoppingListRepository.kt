@@ -6,6 +6,7 @@ import com.murilo.appcompras.domain.model.ShoppingList
 import kotlinx.coroutines.flow.Flow
 
 interface ShoppingListRepository {
+    fun getAllLists(): Flow<List<ShoppingList>>
     fun getListsByGroup(groupId: String): Flow<List<ShoppingList>>
     fun getListById(listId: String): Flow<ShoppingList?>
     fun getListItems(listId: String): Flow<List<ListItem>>
